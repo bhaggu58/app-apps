@@ -1,0 +1,25 @@
+{{- if .Values.presync.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Values.presync.name }}
+  namespace: {{ .Values.namespace }}
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: HookSucceeded
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: {{ .Values.presync.image }}
+          resources:
+            {{- toYaml .Values.presync.resources | nindent 12 }}
+          command:
+            - sh
+            - -c
+            - |
+              echo "Running DB migrations..."
+              echo "Migration completed successfully."
+{{- end }}

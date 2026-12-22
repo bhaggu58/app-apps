@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: product1-frontend
+  namespace: product1-frontend
+  labels:
+    app: product1-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: product1-frontend
+  template:
+    metadata:
+      labels:
+        app: product1-frontend
+    spec:
+      containers:
+        - name: product1-frontend
+          image: bhagvan58/app1-frontend:v1.0.0
+          ports:
+            - containerPort: 5000
+          env:
+            - name: APP_VERSION
+              value: "1.0.0"
+            - name: BACKEND_URL
+              value: http://product1-backend-svc.product1-backend.svc.cluster.local
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 5000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"

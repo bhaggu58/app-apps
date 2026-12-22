@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: frontend-smoke-test
+  namespace: product1-frontend
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 120
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: test
+        image: curlimages/curl
+        command:
+          - sh
+          - -c
+          - |
+            echo "Running frontend smoke test..."
+            curl -fsS --retry 5 --retry-delay 3 --retry-connrefused --max-time 10 \
+              http://product1-frontend-svc.product1-frontend.svc.cluster.local:80/health
+            echo "Smoke test passed"

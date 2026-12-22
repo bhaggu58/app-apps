@@ -1,0 +1,72 @@
+# Namespace all resources are deployed into
+namespace: product1-backend
+
+# Name used for the Deployment, container and the "app" label.
+# Do not change on a running cluster: the Deployment selector is immutable.
+name: product1-backend
+
+replicaCount: 1
+
+image:
+  repository: bhagvan58/app1-backend
+  tag: v1.0.1
+  pullPolicy: IfNotPresent
+
+containerPort: 5000
+
+env:
+  APP_VERSION: "1.0.1"
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: 5000
+  initialDelaySeconds: 3
+  periodSeconds: 5
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 5000
+  initialDelaySeconds: 10
+  periodSeconds: 10
+
+service:
+  name: product1-backend-svc
+  type: ClusterIP
+  port: 80
+
+namespaceResource:
+  # Creates the Namespace object (sync-wave -2)
+  create: true
+
+resourceQuota:
+  enabled: true
+  name: product1-quota
+  hard:
+    pods: "5"
+    requests.cpu: 500m
+    requests.memory: 512Mi
+    limits.cpu: "1"
+    limits.memory: 1Gi
+
+presync:
+  # Argo CD PreSync hook job (DB migration placeholder)
+  enabled: true
+  name: presync-db-migration
+  image: busybox
+  resources:
+    requests:
+      cpu: 50m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi

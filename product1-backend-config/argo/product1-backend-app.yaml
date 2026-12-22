@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: product1-backend
+  namespace: argocd
+spec:
+  project: app1-project
+  source:
+    repoURL: https://github.com/bhaggu58/app-apps.git
+    targetRevision: HEAD
+    path: product1-backend-config/backend
+    helm:
+      releaseName: product1-backend
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: product1-backend
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
